@@ -1,0 +1,8 @@
+selenium==4.27.1
+pytest==8.3.4
+pytest-html==4.1.1
+pytest-xdist==3.6.1
+pytest-rerunfailures==15.0
+allure-pytest==2.13.5
+python-dotenv==1.0.1
+openpyxl==3.1.5

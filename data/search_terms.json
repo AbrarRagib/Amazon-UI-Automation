@@ -1,0 +1,28 @@
+{
+  "searches": [
+    {
+      "id": "electronics_laptop",
+      "term": "laptop",
+      "min_results": 5,
+      "expected_keywords": ["laptop", "notebook", "chromebook"]
+    },
+    {
+      "id": "books_python",
+      "term": "python programming book",
+      "min_results": 5,
+      "expected_keywords": ["python", "programming"]
+    },
+    {
+      "id": "home_coffee_maker",
+      "term": "coffee maker",
+      "min_results": 5,
+      "expected_keywords": ["coffee", "brewer", "espresso"]
+    },
+    {
+      "id": "accessories_phone_case",
+      "term": "phone case",
+      "min_results": 5,
+      "expected_keywords": ["case", "cover", "phone"]
+    }
+  ]
+}

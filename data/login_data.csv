@@ -1,0 +1,4 @@
+case_id,email,expected_error_contains
+empty_email,,Enter your email
+malformed_email,plainaddress,valid email
+spaces_only,   ,Enter your email

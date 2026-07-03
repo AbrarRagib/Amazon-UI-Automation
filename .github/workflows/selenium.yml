@@ -1,0 +1,114 @@
+name: Selenium UI Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  schedule:
+    - cron: "0 3 * * 1"        # weekly regression - Mondays 03:00 UTC
+  workflow_dispatch:
+    inputs:
+      markers:
+        description: "pytest -m expression (e.g. smoke, regression)"
+        required: false
+        default: "smoke"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.browser }} / ubuntu-latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox, edge]
+
+    env:
+      HEADLESS: "true"
+      BROWSER: ${{ matrix.browser }}
+      BASE_URL: https://www.amazon.com
+      # Gated flows stay OFF in CI - see README "Auth & Checkout"
+      RUN_AUTH_TESTS: "false"
+      RUN_CHECKOUT_TESTS: "false"
+      RUN_PROFILE_TESTS: "false"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # ubuntu-latest ships Chrome & Firefox; install Edge only for its job.
+      - name: Install Microsoft Edge
+        if: matrix.browser == 'edge'
+        uses: browser-actions/setup-edge@v1
+        with:
+          edge-version: stable
+
+      - name: Run test suite
+        run: |
+          MARKERS="${{ github.event.inputs.markers }}"
+          if [ -n "$MARKERS" ]; then
+            pytest -m "$MARKERS" --reruns 1 --reruns-delay 3
+          else
+            pytest --reruns 1 --reruns-delay 3
+          fi
+
+      - name: Upload HTML report + failure screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ matrix.browser }}
+          path: |
+            reports/report.html
+            reports/screenshots/
+            reports/test_run.log
+          retention-days: 14
+
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ matrix.browser }}
+          path: reports/allure-results
+          retention-days: 14
+
+  allure-report:
+    name: Publish Allure report
+    if: always()
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all Allure results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: allure-results-*
+          merge-multiple: true
+          path: allure-results
+
+      - name: Build Allure report
+        uses: simple-elf/allure-report-action@v1.9
+        with:
+          allure_results: allure-results
+          allure_report: allure-report
+
+      - name: Upload combined Allure report
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report
+          retention-days: 14

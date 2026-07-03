@@ -1,0 +1,22 @@
+# Environments / secrets
+.env
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Reports & artifacts
+reports/
+allure-results/
+allure-report/
+screenshots/
+*.log
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
